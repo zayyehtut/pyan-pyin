@@ -132,3 +132,22 @@ node_modules/
 # Ignore IDEA files
 .idea/
 local.properties
+
+# Pyan Pyin — reverse engineering, decompilation, and local test artifacts
+work/
+decompiled/
+apks/
+morphe-data/
+*.apkm
+*.xapk
+*.apks
+*.dex
+*.odex
+*.vdex
+*.mpp
+*.mpe
+*.keystore
+*.jks
+*.p12
+*.pfx
+*-patched.apk

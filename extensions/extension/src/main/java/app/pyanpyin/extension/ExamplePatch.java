@@ -1,4 +1,4 @@
-package app.template.extension;
+package app.pyanpyin.extension;
 
 @SuppressWarnings("unused")
 public class ExamplePatch {
