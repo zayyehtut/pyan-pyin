@@ -105,6 +105,10 @@ internal object PlayerTypeEnumFingerprint : Fingerprint(
         "WATCH_WHILE_MAXIMIZED",
         "WATCH_WHILE_FULLSCREEN",
     ),
+    custom = { _, classDef ->
+        !classDef.type.startsWith("Lapp/morphe/") &&
+            !classDef.type.startsWith("Lapp/pyanpyin/")
+    },
 )
 
 internal object OverlaysLayoutConstructorFingerprint : Fingerprint(
@@ -197,6 +201,9 @@ internal fun resolveCueClassInfo(cueClass: ClassDef): CueClassInfo {
 internal fun findTimelineClassInfo(cueClassType: String): TimelineClassInfo {
     val matches = mutableListOf<TimelineClassInfo>()
     classDefForEach { classDef ->
+        if (classDef.type.startsWith("Lapp/morphe/") || classDef.type.startsWith("Lapp/pyanpyin/")) {
+            return@classDefForEach
+        }
         if (!AccessFlags.FINAL.isSet(classDef.accessFlags)) return@classDefForEach
         if (classDef.superclass != "Ljava/lang/Object;") return@classDefForEach
         val hasListCtor = classDef.methods.any {
