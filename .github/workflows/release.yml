@@ -56,7 +56,19 @@ jobs:
         if: steps.release.outputs.new_release_published != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew :patches:buildAndroid clean --no-daemon
+        run: ./gradlew :patches:buildAndroid generatePatchesList --no-daemon
+
+      - name: Upload verification bundle
+        if: steps.release.outputs.new_release_published != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pyan-pyin-bundle
+          retention-days: 7
+          path: |
+            patches/build/libs/patches-*.mpp
+            !patches/build/libs/patches-*-sources.mpp
+            !patches/build/libs/patches-*-javadoc.mpp
+            patches-list.json
 
   # Keeps dev in sync with every change to main, with or without a release.
   # This must run after the release job, because release commits do not trigger workflows.
