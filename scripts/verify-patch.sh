@@ -22,6 +22,8 @@ Full dry-run mode (with APK / .apkm / .xapk / .apks argument):
 
 Options:
   --patch "<name>"        Enable only the named patch (--exclusive); repeatable
+  --mpp <path>            Override auto-detected patches/build/libs/patches-*.mpp
+  --extra-mpp <path>      Add extra -p <path> bundle before main bundle (repeatable)
   --inspect-class <fqcn>  Decompile a single class from the patched APK into work/out/audit/
   --skip-build            Reuse existing patches/build/libs/patches-*.mpp
   -h, --help              Show this help
@@ -30,6 +32,8 @@ EOF
 
 APK_INPUT=""
 PATCH_NAMES=()
+MPP_OVERRIDE=""
+EXTRA_MPPS=()
 INSPECT_CLASS=""
 SKIP_BUILD=false
 
@@ -37,6 +41,14 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --patch)
       PATCH_NAMES+=("${2:-}")
+      shift 2
+      ;;
+    --mpp)
+      MPP_OVERRIDE="${2:-}"
+      shift 2
+      ;;
+    --extra-mpp)
+      EXTRA_MPPS+=("${2:-}")
       shift 2
       ;;
     --inspect-class)
@@ -115,7 +127,7 @@ check_git_hygiene() {
 }
 
 find_mpp() {
-  find "${REPO_ROOT}/patches/build/libs" -maxdepth 1 -type f -name 'patches-*.mpp' \
+  find "${REPO_ROOT}/patches/build/libs" -maxdepth 1 -type f -name 'patches*.mpp' \
     ! -name '*-sources.mpp' ! -name '*-javadoc.mpp' | sort | tail -n 1 || true
 }
 
@@ -160,11 +172,22 @@ if [ "${SKIP_BUILD}" = false ]; then
   ./gradlew buildAndroid
 fi
 
-MPP_FILE="$(find_mpp)"
+if [ -n "${MPP_OVERRIDE}" ]; then
+  MPP_FILE="${MPP_OVERRIDE}"
+else
+  MPP_FILE="$(find_mpp)"
+fi
 if [ -z "${MPP_FILE}" ] || [ ! -s "${MPP_FILE}" ]; then
-  echo "ERROR: No patches-*.mpp bundle found under patches/build/libs/" >&2
+  echo "ERROR: No patches-*.mpp bundle found (use --mpp <path> or check patches/build/libs/)" >&2
   exit 1
 fi
+
+for extra in "${EXTRA_MPPS[@]}"; do
+  if [ ! -s "${extra}" ]; then
+    echo "ERROR: Extra bundle not found or empty: ${extra}" >&2
+    exit 1
+  fi
+done
 
 BASENAME="$(basename "${APK_INPUT}")"
 STEM="${BASENAME%.*}"
@@ -178,13 +201,37 @@ TEST_KEYSTORE="${REPO_ROOT}/work/test.keystore"
 mkdir -p "${OUT_DIR}" "${TMP_DIR}"
 rm -f "${OUT_APK}" "${PATCH_LOG}" "${REPORT_JSON}"
 
-MORPHE_ARGS=(
-  patch
+if [ ! -f "${TEST_KEYSTORE}" ]; then
+  if ! command -v keytool >/dev/null 2>&1; then
+    echo "ERROR: Missing 'keytool' to generate ${TEST_KEYSTORE}" >&2
+    exit 1
+  fi
+  echo "Generating throwaway test keystore at ${TEST_KEYSTORE}..."
+  keytool -genkeypair -noprompt \
+    -keystore "${TEST_KEYSTORE}" \
+    -storetype PKCS12 \
+    -alias Morphe \
+    -keyalg RSA \
+    -keysize 2048 \
+    -validity 3650 \
+    -storepass morphe-test \
+    -keypass morphe-test \
+    -dname "CN=Pyan Pyin Test" >/dev/null 2>&1
+fi
+
+MORPHE_ARGS=(patch)
+for extra in "${EXTRA_MPPS[@]}"; do
+  MORPHE_ARGS+=(-p "${extra}")
+done
+MORPHE_ARGS+=(
   -p "${MPP_FILE}"
   -o "${OUT_APK}"
   -r "${REPORT_JSON}"
   -t "${TMP_DIR}"
   --keystore "${TEST_KEYSTORE}"
+  --keystore-password=morphe-test
+  --keystore-entry-password=morphe-test
+  --save-original=OFF
   --validate
 )
 
@@ -202,6 +249,9 @@ fi
 MORPHE_ARGS+=("${APK_INPUT}")
 
 echo "=== Running morphe-cli Dry-Run Verification ==="
+if [ ${#EXTRA_MPPS[@]} -gt 0 ]; then
+  echo "Extra    : ${EXTRA_MPPS[*]}"
+fi
 echo "Bundle   : ${MPP_FILE}"
 echo "Input    : ${APK_INPUT}"
 echo "Keystore : ${TEST_KEYSTORE} (same-session test only; wiped in fresh containers)"
