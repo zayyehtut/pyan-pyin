@@ -4,4 +4,4 @@ One row per app supported by **Pyan Pyin**. Detailed reverse-engineering notes, 
 
 | App | Package | Tested Version | Patches | Memory Card |
 | --- | --- | --- | --- | --- |
-| *(none yet — upload an APK to add the first app)* | — | — | — | [Template](apps/_TEMPLATE.md) |
+| YouTube | `com.google.android.youtube` | `21.40.166` | `Shadowing Mode` | [com.google.android.youtube.md](apps/com.google.android.youtube.md) |

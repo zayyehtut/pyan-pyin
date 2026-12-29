@@ -12,10 +12,15 @@ Follow these 8 steps in order. Keep all temporary files strictly under gitignore
 
 ## Steps
 
-1. **Ensure the toolchain is ready**
+1. **Ensure the toolchain & target APK are ready**
    ```bash
    command -v jadx apktool morphe-cli aapt2 apksigner >/dev/null 2>&1 || bash scripts/setup-env.sh
    ```
+   - Chat attachments cap at **8.4 MB**. If the user shares a Google Drive URL/file ID (e.g., `drive.google.com/file/d/<FILE_ID>/view`), download it straight into `work/inbox/`:
+     ```bash
+     mkdir -p work/inbox
+     gdrive readonly download <FILE_ID> --out work/inbox/<filename>.xapk
+     ```
 
 2. **Run early feasibility triage (< 5 seconds)**
    ```bash

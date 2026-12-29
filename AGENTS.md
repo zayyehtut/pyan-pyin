@@ -23,6 +23,15 @@ bash scripts/verify-patch.sh <apk> --patch "Name" --inspect-class <fqcn>
 
 `scripts/verify-patch.sh <apk>` runs `morphe-cli patch` with `--validate` (ensures `match()` resolves uniquely), `--verify-with-sdk`, and `apksigner verify`.
 
+### Large APK Intake (`> 8.4 MB` Chat Attachment Limit)
+
+Antigravity chat attachments cap at **8.4 MB**. When the user shares a Google Drive link or filename for an APK/bundle, download it into `work/inbox/` with `gdrive` before triaging:
+
+```bash
+mkdir -p work/inbox
+gdrive readonly download <FILE_ID> --out work/inbox/<filename>.apk
+```
+
 ## 3-Lane Git & Release Flow
 
 - **`patch/<app>-<slug>`** (WIP / smoke tests): Push here during development. CI runs compile-only checks — zero GitHub Releases.
@@ -48,3 +57,11 @@ bash scripts/verify-patch.sh <apk> --patch "Name" --inspect-class <fqcn>
 
 - Keep **all** APKs, split bundles, decompiles, dry-run outputs, reports, and scratch files inside gitignored `work/` (`work/inbox/`, `work/decompiled/`, `work/out/`, `work/tmp/`).
 - Confirm `git status` is clean of `work/`, `*.apk*`, `*.mpp`, `*.mpe`, `*.dex`, `*.keystore`, and `morphe-signing.key` before committing.
+
+## Communication Style (2A + 2B + 3B + 4A)
+
+- **Tone (`4A`):** Casual, practical spoken Burmese teammate style (လုပ်ငန်းဖော်စတိုင်) — clear, direct, and easy to scan. Keep code, commands, paths, and identifiers in English backticks.
+- **GPS structure first:** Start every substantive reply with where we are, what just happened / what works, and what the next step is (keep prose concise and skip raw file/Smali dumps in the main body).
+- **Bilingual tech gloss (`2B`):** When introducing a technical term, add a short 1-line Burmese meaning the first time, e.g., **allowlist** *(ခွင့်ပြုထားတဲ့ စာရင်း)*.
+- **Compact `Tech notes` (`3B`):** Put class names, flags, paths, or exact technical pointers in a single 2–3 line `> **Tech notes:** ...` block near the end (only expand when the user asks to dive deeper).
+- **`English takeaway` (`2A`):** End substantive explanations with a natural 2–3 sentence `> **English takeaway:** ...` summary so English technical reading stays sharp.
