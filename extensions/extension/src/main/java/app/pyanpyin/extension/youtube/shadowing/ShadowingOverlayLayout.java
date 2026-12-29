@@ -38,6 +38,7 @@ final class ShadowingOverlayLayout extends FrameLayout {
         setFocusable(false);
         setClipChildren(false);
         setClipToPadding(false);
+        setTranslationZ(dp(64));
 
         // Top-right toggle cluster: [SH] [👁]
         topCluster = new LinearLayout(context);

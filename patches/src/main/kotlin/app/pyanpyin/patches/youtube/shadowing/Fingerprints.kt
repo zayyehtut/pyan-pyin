@@ -167,7 +167,7 @@ internal fun findSeekSourceUnknownField(seekEnumType: String): FieldReference {
 internal fun resolveCueClassInfo(cueClass: ClassDef): CueClassInfo {
     val ctor = cueClass.methods.firstOrNull { method ->
         method.name == "<init>" &&
-            method.parameterTypes.size == 6 &&
+            method.parameterTypes.size == 5 &&
             method.parameterTypes[0] == "I" &&
             method.parameterTypes[1] == "J" &&
             method.parameterTypes[2] == "Ljava/lang/CharSequence;" &&
@@ -208,7 +208,9 @@ internal fun findTimelineClassInfo(cueClassType: String): TimelineClassInfo {
         }
         if (transientLists.size != 1) return@classDefForEach
         val queryMethods = classDef.methods.filter { method ->
-            AccessFlags.PUBLIC.isSet(method.accessFlags) &&
+            !method.name.startsWith("patch_") &&
+                !method.name.startsWith("pyanpyin_") &&
+                AccessFlags.PUBLIC.isSet(method.accessFlags) &&
                 AccessFlags.FINAL.isSet(method.accessFlags) &&
                 method.returnType == "Ljava/util/List;" &&
                 method.parameterTypes.size == 1 &&
