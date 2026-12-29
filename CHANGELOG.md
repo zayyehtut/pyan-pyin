@@ -1,3 +1,10 @@
+## [1.0.0-dev.2](https://github.com/zayyehtut/pyan-pyin/compare/v1.0.0-dev.1...v1.0.0-dev.2) (2026-12-29)
+
+### 🐛 Bug Fixes
+
+* **youtube:** attach Shadowing Mode overlay to inset_overlay_view_layout ([f7d7170](https://github.com/zayyehtut/pyan-pyin/commit/f7d7170148e3ab759b31da7c333e5d938bb922ef))
+* **youtube:** attach Shadowing overlay to inset_overlay_view_layout and hook YouTubePlayerViewNotForReflection ([6927821](https://github.com/zayyehtut/pyan-pyin/commit/6927821af02c5fbd29702f3466dff29ce0766bcd))
+
 ## 1.0.0-dev.1 (2026-12-29)
 
 ### ✨ New Features
