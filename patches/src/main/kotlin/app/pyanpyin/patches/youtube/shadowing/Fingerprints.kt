@@ -7,8 +7,9 @@ import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.literal
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.opcode
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -131,7 +132,7 @@ internal data class TimelineClassInfo(
     val queryCuesMethod: Method,
 )
 
-internal fun BytecodePatchContext.findSeekSourceUnknownField(seekEnumType: String): FieldReference {
+internal fun findSeekSourceUnknownField(seekEnumType: String): FieldReference {
     val enumClass = classDefBy(seekEnumType)
     val clinit = enumClass.methods.firstOrNull { it.name == "<clinit>" }
         ?: throw PatchException("Shadowing Mode: seek enum $seekEnumType has no <clinit>")
@@ -193,7 +194,7 @@ internal fun resolveCueClassInfo(cueClass: ClassDef): CueClassInfo {
     return CueClassInfo(cueClass, fullField)
 }
 
-internal fun BytecodePatchContext.findTimelineClassInfo(cueClassType: String): TimelineClassInfo {
+internal fun findTimelineClassInfo(cueClassType: String): TimelineClassInfo {
     val matches = mutableListOf<TimelineClassInfo>()
     classDefForEach { classDef ->
         if (!AccessFlags.FINAL.isSet(classDef.accessFlags)) return@classDefForEach
