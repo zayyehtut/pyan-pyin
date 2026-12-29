@@ -24,8 +24,10 @@ import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 internal const val SUBTITLE_WINDOW_VIEW_CLASS =
     "Lcom/google/android/libraries/youtube/player/subtitles/ui/SubtitleWindowView;"
-internal const val OVERLAYS_LAYOUT_CLASS =
-    "Lcom/google/android/apps/youtube/app/common/player/overlay/YouTubePlayerOverlaysLayout;"
+internal const val SIZE_ADJUSTABLE_OVERLAY_CLASS =
+    "Lcom/google/android/apps/youtube/app/player/overlay/SizeAdjustableOverlayWrapperLayout;"
+internal const val PLAYER_VIEW_CLASS =
+    "Lcom/google/android/apps/youtube/app/player/YouTubePlayerViewNotForReflection;"
 
 internal object LocalDirectorFingerprint : Fingerprint(
     filters = listOf(
@@ -111,15 +113,40 @@ internal object PlayerTypeEnumFingerprint : Fingerprint(
     },
 )
 
-internal object OverlaysLayoutConstructorFingerprint : Fingerprint(
-    definingClass = OVERLAYS_LAYOUT_CLASS,
-    name = "<init>",
+internal object InsetOverlayViewLayoutFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     returnType = "V",
-    parameters = listOf("Landroid/content/Context;", "Landroid/util/AttributeSet;"),
+    parameters = emptyList(),
+    filters = listOf(
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            definingClass = SIZE_ADJUSTABLE_OVERLAY_CLASS,
+            returnType = "V",
+            parameters = emptyList(),
+        ),
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            definingClass = SIZE_ADJUSTABLE_OVERLAY_CLASS,
+            name = "setClipChildren",
+            parameters = listOf("Z"),
+            location = MatchAfterImmediately(),
+        ),
+        opcode(Opcode.CONST, location = MatchAfterImmediately()),
+        methodCall(
+            opcode = Opcode.INVOKE_VIRTUAL,
+            definingClass = SIZE_ADJUSTABLE_OVERLAY_CLASS,
+            name = "findViewById",
+            parameters = listOf("I"),
+            returnType = "Landroid/view/View;",
+            location = MatchAfterImmediately(),
+        ),
+        opcode(Opcode.MOVE_RESULT_OBJECT, location = MatchAfterImmediately()),
+        opcode(Opcode.CHECK_CAST, location = MatchAfterImmediately()),
+    ),
 )
 
-internal object OverlaysLayoutPlayerTypeFingerprint : Fingerprint(
-    definingClass = OVERLAYS_LAYOUT_CLASS,
+internal object PlayerViewPlayerTypeFingerprint : Fingerprint(
+    definingClass = PLAYER_VIEW_CLASS,
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     returnType = "V",
     parameters = { listOf(PlayerTypeEnumFingerprint.originalClassDef.type) },

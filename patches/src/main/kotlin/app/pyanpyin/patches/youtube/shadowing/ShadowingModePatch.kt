@@ -8,6 +8,9 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.addPatchInterface
 import app.pyanpyin.patches.shared.Constants.COMPATIBILITY_YOUTUBE
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val CONTROLLER_CLASS =
     "Lapp/pyanpyin/extension/youtube/shadowing/ShadowingController;"
@@ -92,22 +95,21 @@ val shadowingModePatch = patch(
             )
         }
 
-        // 2. Hook YouTubePlayerOverlaysLayout: attach slim overlay + listen for PlayerType changes.
-        val overlaysCtor = OverlaysLayoutConstructorFingerprint.method
-        val overlaysReturns = overlaysCtor.implementation?.instructions
-            ?.withIndex()
-            ?.filter { it.value.opcode == Opcode.RETURN_VOID }
-            ?.map { it.index }
-            ?.reversed()
-            ?: throw PatchException("Shadowing Mode: OverlaysLayout constructor has no body")
-        overlaysReturns.forEach { idx ->
-            overlaysCtor.addInstruction(
-                idx,
-                "invoke-static/range { p0 .. p0 }, $CONTROLLER_CLASS->attachOverlayRoot(Landroid/view/View;)V",
+        // 2. Hook inset_overlay_view_layout (FrameLayout) + canonical PlayerType callback.
+        val checkCastMatch = InsetOverlayViewLayoutFingerprint.instructionMatches.last()
+        val castType = (checkCastMatch.instruction as? ReferenceInstruction)?.reference as? TypeReference
+        if (castType?.type != "Landroid/widget/FrameLayout;") {
+            throw PatchException(
+                "Shadowing Mode: expected FrameLayout check-cast for inset_overlay_view_layout, found ${castType?.type}"
             )
         }
+        val frameReg = (checkCastMatch.instruction as OneRegisterInstruction).registerA
+        InsetOverlayViewLayoutFingerprint.method.addInstruction(
+            checkCastMatch.index + 1,
+            "invoke-static/range { v$frameReg .. v$frameReg }, $CONTROLLER_CLASS->attachOverlayRoot(Landroid/view/View;)V",
+        )
 
-        OverlaysLayoutPlayerTypeFingerprint.method.addInstruction(
+        PlayerViewPlayerTypeFingerprint.method.addInstruction(
             0,
             "invoke-static/range { p1 .. p1 }, $CONTROLLER_CLASS->onPlayerTypeChanged(Ljava/lang/Enum;)V",
         )

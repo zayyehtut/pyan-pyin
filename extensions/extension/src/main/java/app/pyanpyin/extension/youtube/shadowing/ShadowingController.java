@@ -5,9 +5,11 @@ import android.media.AudioManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -42,6 +44,7 @@ public final class ShadowingController {
         boolean pyanpyin_isVisible();
     }
 
+    private static final String LOG_TAG = "PyanPyinShadow";
     private static final int MAX_EVENTS = 80000;
     private static final long MAX_CUE_SAMPLES = 500000L;
     private static final long POLL_INTERVAL_MS = 75L;
@@ -144,6 +147,7 @@ public final class ShadowingController {
             if (!(player instanceof PlayerBridge)) return;
             PlayerBridge bridge = (PlayerBridge) player;
             INSTANCE.playerRef = new WeakReference<>(bridge);
+            Log.d(LOG_TAG, "onPlayerCreated: " + player.getClass().getSimpleName());
             INSTANCE.mainHandler.post(() -> {
                 String vid = safeGetVideoId(bridge);
                 if (!vid.isEmpty() && !vid.equals(INSTANCE.activeVideoId)) {
@@ -181,11 +185,13 @@ public final class ShadowingController {
             }
             ShadowingOverlayLayout overlay = new ShadowingOverlayLayout(root.getContext(), INSTANCE);
             overlay.setVisibility(INSTANCE.playerTypeVisible ? View.VISIBLE : View.GONE);
-            root.addView(overlay, new ViewGroup.LayoutParams(
+            root.addView(overlay, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT));
+            overlay.bringToFront();
             INSTANCE.overlayRef = new WeakReference<>(overlay);
             INSTANCE.refreshOverlay();
+            Log.d(LOG_TAG, "attachOverlayRoot attached to " + root.getClass().getSimpleName());
         } catch (Throwable ignored) {
         }
     }
@@ -194,7 +200,10 @@ public final class ShadowingController {
         try {
             if (playerType == null) return;
             String name = playerType.name();
-            boolean show = "WATCH_WHILE_MAXIMIZED".equals(name) || "WATCH_WHILE_FULLSCREEN".equals(name);
+            boolean show = "WATCH_WHILE_MAXIMIZED".equals(name)
+                    || "WATCH_WHILE_FULLSCREEN".equals(name)
+                    || "WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN".equals(name);
+            Log.d(LOG_TAG, "playerType=" + name + " show=" + show);
             INSTANCE.mainHandler.post(() -> INSTANCE.handlePlayerTypeVisibility(show));
         } catch (Throwable ignored) {
         }
@@ -260,6 +269,7 @@ public final class ShadowingController {
             }
             if (token.get() != lastTimelineRef.get()) return;
             final List<ShadowingChunker.SentenceChunk> built = ShadowingChunker.buildChunks(raw);
+            Log.d(LOG_TAG, "chunks built=" + built.size() + " from raw=" + raw.size());
             mainHandler.post(() -> {
                 if (token.get() != lastTimelineRef.get()) return;
                 chunks = built;
@@ -276,9 +286,11 @@ public final class ShadowingController {
     void toggleShadowing() {
         ensureSettingsLoaded(appContextRef.get());
         if (shadowingActive) {
+            Log.d(LOG_TAG, "toggleShadowing: OFF");
             deactivateShadowing();
         } else {
             shadowingActive = true;
+            Log.d(LOG_TAG, "toggleShadowing: ON chunks=" + chunks.size() + " mode=" + pauseMode);
             inShadowPause = false;
             userPaused = false;
             lastPausedChunkIdx = -1;
@@ -552,6 +564,10 @@ public final class ShadowingController {
         ShadowingOverlayLayout overlay = overlayRef.get();
         if (overlay != null) {
             overlay.setVisibility(show ? View.VISIBLE : View.GONE);
+            if (show) {
+                overlay.bringToFront();
+                overlay.requestLayout();
+            }
         }
         if (!show) {
             cancelCountdown();
