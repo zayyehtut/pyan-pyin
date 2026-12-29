@@ -83,4 +83,17 @@ object Constants {
             )
         )
     )
+
+    val COMPATIBILITY_YOUTUBE = Compatibility(
+        name = "YouTube",
+        packageName = "com.google.android.youtube",
+        apkFileType = ApkFileType.APK,
+        appIconColor = 0xFF0033,
+        targets = listOf(
+            AppTarget(
+                version = "21.40.166",
+                minSdk = 29
+            )
+        )
+    )
 }
