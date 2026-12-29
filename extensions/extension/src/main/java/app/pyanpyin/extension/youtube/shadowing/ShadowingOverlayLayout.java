@@ -84,7 +84,7 @@ final class ShadowingOverlayLayout extends FrameLayout {
 
         LayoutParams topLp = new LayoutParams(
                 LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
-        topLp.topMargin = dp(52);
+        topLp.topMargin = dp(48);
         topLp.setMarginEnd(dp(12));
         addView(topCluster, topLp);
 
@@ -122,7 +122,7 @@ final class ShadowingOverlayLayout extends FrameLayout {
         LayoutParams bottomLp = new LayoutParams(
                 LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        bottomLp.bottomMargin = dp(48);
+        bottomLp.bottomMargin = dp(12);
         addView(bottomBar, bottomLp);
 
         renderState(false, ShadowingSettings.PauseMode.AUTO_13X, false, false, false, 0L, false);
@@ -134,7 +134,7 @@ final class ShadowingOverlayLayout extends FrameLayout {
         boolean landscape = w > h;
         LayoutParams topLp = (LayoutParams) topCluster.getLayoutParams();
         if (topLp != null) {
-            int newTop = dp(landscape ? 16 : 52);
+            int newTop = dp(landscape ? 52 : 48);
             if (topLp.topMargin != newTop) {
                 topLp.topMargin = newTop;
                 topCluster.setLayoutParams(topLp);
@@ -142,7 +142,7 @@ final class ShadowingOverlayLayout extends FrameLayout {
         }
         LayoutParams bottomLp = (LayoutParams) bottomBar.getLayoutParams();
         if (bottomLp != null) {
-            int newBottom = dp(landscape ? 68 : 48);
+            int newBottom = dp(landscape ? 56 : 12);
             if (bottomLp.bottomMargin != newBottom) {
                 bottomLp.bottomMargin = newBottom;
                 bottomBar.setLayoutParams(bottomLp);
@@ -161,10 +161,10 @@ final class ShadowingOverlayLayout extends FrameLayout {
     ) {
         if (!active) {
             chipButton.setText("SH");
-            chipButton.setAlpha(0.55f);
+            chipButton.setAlpha(0.78f);
             chipButton.setTextColor(Color.WHITE);
-            chipButton.setBackground(makeRoundedBg(Color.parseColor("#88101218"), dp(18),
-                    Color.parseColor("#33FFFFFF"), dp(1)));
+            chipButton.setBackground(makeRoundedBg(Color.parseColor("#B312141A"), dp(18),
+                    Color.parseColor("#66FFFFFF"), dp(1)));
             blindButton.setVisibility(GONE);
             bottomBar.setVisibility(GONE);
             return;
