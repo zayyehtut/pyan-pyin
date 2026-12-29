@@ -65,9 +65,9 @@ jobs:
           name: pyan-pyin-bundle
           retention-days: 7
           path: |
-            patches/build/libs/patches-*.mpp
-            !patches/build/libs/patches-*-sources.mpp
-            !patches/build/libs/patches-*-javadoc.mpp
+            patches/build/libs/patches*.mpp
+            !patches/build/libs/*-sources.mpp
+            !patches/build/libs/*-javadoc.mpp
             patches-list.json
 
   # Keeps dev in sync with every change to main, with or without a release.

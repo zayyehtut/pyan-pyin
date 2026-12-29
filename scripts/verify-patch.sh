@@ -127,7 +127,7 @@ check_git_hygiene() {
 }
 
 find_mpp() {
-  find "${REPO_ROOT}/patches/build/libs" -maxdepth 1 -type f -name 'patches-*.mpp' \
+  find "${REPO_ROOT}/patches/build/libs" -maxdepth 1 -type f -name 'patches*.mpp' \
     ! -name '*-sources.mpp' ! -name '*-javadoc.mpp' | sort | tail -n 1 || true
 }
 
